@@ -333,9 +333,9 @@ private static void verletzterMann() {
     System.out.println("""
             
             Du schleichst nach hinten. Hinter einem umgekippten Regal findest du
-            einen verletzten Mann. "Hilf mir...", flüstert er. "Sie haben mich überfallen...
-            mein Rucksack... Medikamente..." Er zeigt schwach zu einem Gang.
-            Doch du hörst Stimmen - die Räuber könnten noch da sein.
+            einen verletzten Mann. "Hilf mir...", flüstert er. "Sie haben mich 
+            überfallen... mein Rucksack... Medikamente..." Er zeigt schwach zu 
+            einem Gang. Doch du hörst Stimmen - die Räuber könnten noch da sein.
             """);
     System.out.println("""
             =========================== Supermarkt =====================================
