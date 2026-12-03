@@ -37,7 +37,7 @@ public class TextVentureEinsNullEins {
                 System.out.println("Du bewegst dich weiter...");
             }
             //Prüfen, ob es eine gültige Aktion ist
-            else if (aktuellerRaum.getAktionen().containsKey(wahl)) {
+            else if (wahl == 8 || wahl == 9 || aktuellerRaum.getAktionen().containsKey(wahl)) {
                 boolean beenden = aktionAusfuehren(aktuellerRaum.getId(), wahl);
                 if (beenden) {
                     spielLaeuft = false;
@@ -59,8 +59,6 @@ private static void raeumeInitialisieren() {
     ruinen.ausgangHinzufuegen(2, "Zum Rauch gehen", "lagerfeuer");
     ruinen.ausgangHinzufuegen(3, "Supermarkt durchsuchen", "supermarkt");
     ruinen.ausgangHinzufuegen(4, "Weiter die Straße entlang gehen", "strasse");
-    ruinen.aktionHinzufuegen(8, "Status & Inventar anzeigen");
-    ruinen.aktionHinzufuegen(9, "Spiel beenden");
     raeume.put("ruinen", ruinen);
 
     //Raum 2: Lagerfeuer
@@ -71,8 +69,6 @@ private static void raeumeInitialisieren() {
     lagerfeuer.ausgangHinzufuegen(3, "Umdrehen & zurück zu den Ruinen", "ruinen");
     lagerfeuer.aktionHinzufuegen(1, "Hände heben & friedlich nähern");
     lagerfeuer.aktionHinzufuegen(2, "Schnell in Deckung gehen & beobachten");
-    ruinen.aktionHinzufuegen(8, "Status & Inventar anzeigen");
-    ruinen.aktionHinzufuegen(9, "Spiel beenden");
     raeume.put("lagerfeuer", lagerfeuer);
 
     //Raum 3: Supermarkt
@@ -85,8 +81,6 @@ private static void raeumeInitialisieren() {
     supermarkt.aktionHinzufuegen(1, "Laut rufen 'Ist da jemand?'");
     supermarkt.aktionHinzufuegen(2, "Leise zum Geräusch schleichen");
     supermarkt.aktionHinzufuegen(3, "Schnell die vorderen Regale durchsuchen");
-    ruinen.aktionHinzufuegen(8, "Status & Inventar anzeigen");
-    ruinen.aktionHinzufuegen(9, "Spiel beenden");
     raeume.put("supermarkt", supermarkt);
 
     //Raum 4: Bunker
@@ -95,8 +89,6 @@ private static void raeumeInitialisieren() {
     bunker.ausgangHinzufuegen(3, "Bunker verlassen", "ruinen");
     bunker.aktionHinzufuegen(1, "Vorratskisten durchsuchen");
     bunker.aktionHinzufuegen(2, "Generatorraum durchsuchen");
-    ruinen.aktionHinzufuegen(8, "Status & Inventar anzeigen");
-    ruinen.aktionHinzufuegen(9, "Spiel beenden");
     raeume.put("bunker", bunker);
 
     //Raum 5: Krankenhaus
@@ -107,8 +99,6 @@ private static void raeumeInitialisieren() {
     krankenhaus.ausgangHinzufuegen(3, "Zurück zur Straße", "strasse");
     krankenhaus.aktionHinzufuegen(1, "Notaufnahme durchsuchen");
     krankenhaus.aktionHinzufuegen(2, "Apotheke untersuchen");
-    ruinen.aktionHinzufuegen(8, "Status & Inventar anzeigen");
-    ruinen.aktionHinzufuegen(9, "Spiel beenden");
     raeume.put("krankenhaus", krankenhaus);
 
     //Raum 6: Tankstelle
@@ -162,7 +152,7 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
         spieler.statusAnzeigen();
         return false;
     }
-    if (wahl == 9) {
+    else if (wahl == 9) {
         System.out.println("*** Danke fürs Spielen, " + spieler.getName() + "! Bis zum nächsten Mal! ***");
         return true; //Spiel beenden
     }
@@ -221,6 +211,7 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
                     break;
             }
             break;
+
         case "krankenhaus":
             switch (wahl) {
             case 1: //Notaufnahme durchsuchen
@@ -238,6 +229,8 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
                 System.out.println("*** +10 Leben ***");
                 break;
         }
+        break;
+
         case "tankstelle":
             switch (wahl) {
                 case 1: //Lagerraum durchsuchen
@@ -245,15 +238,17 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
                     break;
                 case 2:
                     System.out.println("Du findest nichts.");
+                    break;
                 case 3:
                     System.out.println("Du findest nichts.");
+                    break;
+
 
 
 //          Lagerraum durchsuchen, Werkstatt untersuchen, Auto-Wrack durchsuchen
                     // Teile für die Reparatur
             }
-
-        break;
+            break;
     }
     return false; //Spiel läuft weiter
 }

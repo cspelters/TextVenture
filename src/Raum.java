@@ -1,3 +1,4 @@
+import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +41,8 @@ class Raum {
       for(int nummer : nummern) {
          System.out.println(nummer + " - " + (String)this.aktionen.get(nummer));
       }
+      System.out.println("8 - Status & Inventar anzzeigen");
+      System.out.println("9 - Spiel beenden");
 
       System.out.println("============================================================================\nDeine Wahl:");
       if (!this.besucht) {
