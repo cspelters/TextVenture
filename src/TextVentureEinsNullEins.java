@@ -11,16 +11,45 @@ public class TextVentureEinsNullEins {
     public static void main(String[] args) {
         zeigeIntro();
 
-        //Spieler erstellen
+        //Spielername einmalig abfragen
         System.out.println("Wie ist dein Name, Überlebender? ");
         String name = scanner.nextLine();
-        spieler = new Spieler(name);
+
         System.out.println("Willkommen " + name + ". Möge das Glück mit dir sein...");
 
-        //Räume erstellen
-        raeumeInitialisieren();
+        boolean erneutSpielen = true;
 
-        boolean spielLaeuft = true; //Schleife für weiterspielen
+        //äußere Schleife für mehrere Spieldurchläufe
+        while (erneutSpielen) {
+            spielStarten(name);
+
+            System.out.println("""
+                    ========================================
+                    Was möchtest du tun?
+                    1 - Neues Spiel starten
+                    2 - Spiel beenden
+                    ========================================
+                    Deine Wahl:""");
+            String wahl = scanner.nextLine();
+            if (wahl.equals("1")) {
+                System.out.println("Ein neues Abenteuer beginnt...");
+            } else {
+                erneutSpielen = false;
+                System.out.println("Danke für's Spielen! Bis zum nächsten Mal.");
+            }
+        }
+        scanner.close();
+    }
+
+
+    //======================================= SPIEL STARTEN ====================================================
+    private static void spielStarten(String name) {
+        //Spieler für jeden Spieldurchlauf neu erstellen
+        spieler = new Spieler(name);
+        //Räume zurücksetzen und neu initialisieren
+        raeume.clear();
+        raeumeInitialisieren();
+        boolean spielLaeuft = true;
 
         //Hauptschleife des Spiels
         while (spielLaeuft) {
@@ -46,9 +75,9 @@ public class TextVentureEinsNullEins {
                 System.out.println("Ungültige Eingabe! Bitte wähle eine der angezeigten Optionen.");
             }
         }
-        scanner.close();
     }
-//======================================= RÄUME INITIALISIEREN =====================================================
+
+//======================================= RÄUME INITIALISIEREN =================================================
 private static void raeumeInitialisieren() {
     //Raum 1: Ruinen der Stadt (Startpunkt)
     Raum ruinen = new Raum("ruinen", "=== Ruinen der Stadt ===",
@@ -73,8 +102,8 @@ private static void raeumeInitialisieren() {
 
     //Raum 3: Supermarkt
     Raum supermarkt = new Raum("supermarkt", " Verlassener Supermarkt ",
-            "Du betrittst den Supermarkt... Die zerbrochenen Glastüren knirschen unter\n" +
-                    "deinen Füßen. Der Supermarkt wurde schon geplündert - Regale umgeworfen,\n" +
+            "Der verlassene Supermarkt liegt düster vor dir. Zerbrochenes Glas bedeckt\n" +
+                    "den Boden. Der Supermarkt wurde schon geplündert - Regale umgeworfen,\n" +
                     "Waren verstreut... Plötzlich hörst du ein Geräusch aus dem hinteren Teil\n" +
                     "des Ladens. Etwas bewegt sich dort...");
     supermarkt.ausgangHinzufuegen(4, "Zurück zu den Ruinen", "ruinen");
@@ -144,7 +173,7 @@ private static void raeumeInitialisieren() {
 //neuerRaum.ausgangHinzufuegen(1, "Wohin gehen", "zielraum");
 //neuerRaum.aktionHinzufuegen(2, "Etwas tun");
 //raeume.put("id", neuerRaum);
-//======================================= RÄUME INITIALISIEREN =====================================================
+//========================================= AKTION AUSFÜHREN ==================================================
 private static boolean aktionAusfuehren(String raumId, int wahl) {
 
     //Universelle Aktionen (für alle Räume)
@@ -169,8 +198,7 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
         case "lagerfeuer":
             switch (wahl) {
                 case 1: //Friedlich nähern
-                    begegnungMitGruppe();
-                    break;
+                    return begegnungMitGruppe();
                 case 2: //In Deckung gehen
                     inDeckungGehen();
                     break;
@@ -198,11 +226,21 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
         case "bunker":
             switch (wahl) {
                 case 1: //Vorratskisten durchsuchen
-                    System.out.println("""
-                            Du öffnest die staubigen Kisten...
-                            Jackpot! Konserven und Wasserflaschen!""");
-                    spieler.getInventar().essenHinzufuegen(3);
-                    spieler.getInventar().wasserHinzufuegen(2);
+                    Raum bunker = raeume.get("bunker");
+                    if (!bunker.wurdeAktionAbgeschlossen(1)) {
+
+                        System.out.println("""
+                                Du öffnest die staubigen Kisten...
+                                Jackpot! Konserven und Wasserflaschen!
+                                """);
+                        spieler.getInventar().essenHinzufuegen(3);
+                        spieler.getInventar().wasserHinzufuegen(2);
+                        bunker.aktionAbschliessen(1);
+                    } else {
+                        System.out.println("""
+                                Du untersuchst die Vorratskisten erneut...
+                                Aber du hast bereits alles Brauchbare mitgenommen.""");
+                    }
                     break;
                 case 2: //Generator untersuchen
                     System.out.println("""
@@ -213,20 +251,39 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
             break;
 
         case "krankenhaus":
+            Raum krankenhaus = raeume.get("krankenhaus");
             switch (wahl) {
             case 1: //Notaufnahme durchsuchen
-                System.out.println("""
+                if (!krankenhaus.wurdeAktionAbgeschlossen(1)) {
+                    System.out.println("""
                         Du durchsuchst die Notaufnahme...
-                        Zwischen umgestürzten Liegen findest du einen Erste-Hilfe-Kasten!""");
-                spieler.heilen(20);
-                System.out.println("*** +20 Leben ***");
+                        Zwischen umgestürzten Liegen findest du einen Erste-Hilfe-Kasten!
+                        """);
+                    spieler.heilen(20);
+                    System.out.println("*** +20 HP (maximal 100 HP) ***");
+                    krankenhaus.aktionAbschliessen(1);
+                } else {
+                    System.out.println("""
+                            Du durchsuchst die Notaufnahme erneut.
+                            Doch den einzigen brauchbaren Erste-Hilfe-Kasten
+                            hast du bereits mitgenommen.""");
+                }
                 break;
             case 2: //Apotheke untersuchen
-                System.out.println("""
+                if (!krankenhaus.wurdeAktionAbgeschlossen(2)) {
+                    System.out.println("""
                         Die Apotheke wurde bereits geplündert...
-                        Aber du findest noch einige Schmerztabletten in einem versteckten Fach.""");
-                spieler.heilen(10);
-                System.out.println("*** +10 Leben ***");
+                        Aber du findest noch einige Schmerztabletten in einem versteckten Fach.
+                        """);
+                    spieler.heilen(10);
+                    System.out.println("*** +10 HP (maximal 100 HP) ***");
+                    krankenhaus.aktionAbschliessen(2);
+                } else {
+                    System.out.println("""
+                            Du untersuchst die Apotheke erneut.
+                            Das versteckte Fach ist leer.
+                            Weitere Medikamente findest du nicht.""");
+                }
                 break;
         }
         break;
@@ -252,7 +309,7 @@ private static boolean aktionAusfuehren(String raumId, int wahl) {
     }
     return false; //Spiel läuft weiter
 }
-//========================================== STORY-METHODEN ========================================================
+//========================================== STORY-METHODEN ====================================================
 private static void zeigeIntro () {
     System.out.println("""
                     
@@ -261,7 +318,7 @@ private static void zeigeIntro () {
                     Die Welt, wie du sie kanntest, existiert nicht mehr.
                     """);
 }
-private static void begegnungMitGruppe () {
+private static boolean begegnungMitGruppe () {
     System.out.println("""
                     Die Gestalten entspannen sich. "Noch ein Überlebender", sagt eine Frau
                     mit rauer Stimme. "Wir haben eine sichere Zone, 5 km nördlich. Aber der
@@ -281,28 +338,36 @@ private static void begegnungMitGruppe () {
     switch (wahl) {
         case 1:
             System.out.println("""
-                        
                         Du schließt dich der Gruppe an. Gemeinsam seid ihr stärker.
-                        *** ENDE (vorerst - Geschichte wird fortgesetzt...) ***""");
+                        *** ENDE (vorerst - Geschichte wird fortgesetzt...) ***
+                        """);
                 spieler.gruppeBetreten();
-                break;
+                return true;
             case 2:
                 System.out.println("""
-                            
                             Du gehst alleine weiter. Der Weg wird hart, aber du bist frei.
                             *** ENDE (vorerst - Geschichte wird fortgesetzt...) ***
                             """);
-                break;
+                return true;
             default:
                 System.out.println("Ungültige Eingabe! Bitte wähle 1 oder 2.");
-        }
+                return false;}
     }
 private static void inDeckungGehen () {
-    System.out.println("""
-                
+        Raum lagerfeuer = raeume.get("lagerfeuer");
+        if (!lagerfeuer.wurdeAktionAbgeschlossen(2)) {
+            System.out.println("""
                 Du gehst in Deckung. Nach einer Weile packen die Gestalten zusammen
-                und verschwinden. Du findest am Lagerplatz eine halb volle Wasserflasche!""");
-    spieler.getInventar().wasserHinzufuegen(1);
+                und verschwinden. Du findest am Lagerplatz eine halb volle Wasserflasche!
+                """);
+            spieler.getInventar().wasserHinzufuegen(1);
+            lagerfeuer.aktionAbschliessen(2);
+        } else {
+            System.out.println("""
+                    Du beobachtest den verlassenen Lagerplatz.
+                    Die Gestalten sind längst verschwunden.
+                    Hier gibt es nichts mehr zu finden.""");
+        }
 }
 private static void zurueckZiehen () {
     System.out.println("""
@@ -313,62 +378,81 @@ private static void zurueckZiehen () {
 }
 private static boolean hundeAngriff () {
     System.out.println("""
-            
             Deine Stimme hallt durch den leeren Laden. Stille. Dann ein Knurren.
             Ein mutierter Hund springt aus dem Schatten!
             """);
     spieler.schadenNehmen(30);
     System.out.println("""
             *** Du wurdest verletzt! -30 Leben ***
+            
             Du rennst schnell zurück zu den Ruinen!""");
     spieler.setAktuellerRaum("ruinen");
     return true;
 }
 private static void verletzterMann() {
-    System.out.println("""
-            
-            Du schleichst nach hinten. Hinter einem umgekippten Regal findest du
-            einen verletzten Mann. "Hilf mir...", flüstert er. "Sie haben mich 
-            überfallen... mein Rucksack... Medikamente..." Er zeigt schwach zu 
-            einem Gang. Doch du hörst Stimmen - die Räuber könnten noch da sein.
-            """);
-    System.out.println("""
-            =========================== Supermarkt =====================================
-            Wähle:
-            ============================================================================
-            1 - Dem Mann helfen & nach Medikamenten suchen
-            2 - Leise verschwinden
-            ============================================================================
-            Deine Wahl:""");
-    int wahl = scanner.nextInt();
-    scanner.nextLine();
+        Raum supermarkt = raeume.get("supermarkt");
 
-    switch (wahl) {
-        case 1:
+        //Prüfen, ob dem Mann bereits geholfen wurde
+        if (supermarkt.wurdeAktionAbgeschlossen(2)) {
             System.out.println("""
-                    Du findest die Medikamente! Der Mann erholt sich langsam.
-                    Danke... ich schulde dir was. Nimm das." Er gibt dir eine Karte.
-                    """);
-            spieler.getInventar().karteErhalten();
-            break;
-        case 2:
-            System.out.println("""
-                    
-                    Du schleichst davon. Manchmal muss man an sich selbst denken.
-                    "Das Überleben ist hart...
-                    """);
-            break;
-        default:
-            System.out.println("Ungültige Eingabe! Bitte wähle 1 oder 2.");
+                    Du schleichst erneut in den hinteren Teil des Supermarkts.
+                    Der verletzte Mann ist inzwischen verschwunden.
+                    Nur ein paar blutige Verbände erinnern an eure Begegnung.""");
+            return;
+        }
+        System.out.println("""
+                Du schleichst nach hinten. Hinter einem umgekippten Regal findest du
+                einen verletzten Mann. "Hilf mir...", flüstert er. "Sie haben mich 
+                überfallen... mein Rucksack... Medikamente..." Er zeigt schwach zu 
+                einem Gang. Du hörst Stimmen - die Räuber könnten noch da sein.
+                """);
+        System.out.println("""
+                =========================== Supermarkt =====================================
+                Wähle:
+                ============================================================================
+                1 - Dem Mann helfen & nach Medikamenten suchen
+                2 - Leise verschwinden
+                ============================================================================
+                Deine Wahl:""");
+        int wahl = scanner.nextInt();
+        scanner.nextLine();
+
+        switch (wahl) {
+            case 1:
+                System.out.println("""
+                        Du findest die Medikamente! Der Mann erholt sich langsam.
+                        Danke... ich schulde dir was. Nimm das." Er gibt dir eine Karte.
+                        """);
+                spieler.getInventar().karteErhalten();
+                supermarkt.aktionAbschliessen(2);
+                break;
+            case 2:
+                System.out.println("""
+                        Du schleichst davon. Manchmal muss man an sich selbst denken.
+                        "Das Überleben ist hart...""");
+                spieler.setAktuellerRaum("ruinen");
+                break;
+            default:
+                System.out.println("Ungültige Eingabe! Bitte wähle 1 oder 2.");
         }
     }
 private static void regaleUntersuchen() {
-    System.out.println("""
-            
+
+        Raum supermarkt = raeume.get("supermarkt");
+        if (!supermarkt.wurdeAktionAbgeschlossen(3)) {
+
+            System.out.println("""
             Du durchsuchst schnell die vorderen Regale. Glück!
-            Du findest 2 Konservendosen und eine Flasche Wasser!""");
-    spieler.getInventar().essenHinzufuegen(2);
-    spieler.getInventar().wasserHinzufuegen(1);
+            Du findest 2 Konservendosen und eine Flasche Wasser!
+            """);
+            spieler.getInventar().essenHinzufuegen(2);
+            spieler.getInventar().wasserHinzufuegen(1);
+            supermarkt.aktionAbschliessen(3);
+        } else {
+            System.out.println("""
+                    Du durchsuchst die Regale erneut...
+                    Doch hier gibt es nichts mehr zu holen.""");
+        }
     }
 private static void bunkerEntdecken() {
     System.out.println("""
@@ -394,7 +478,7 @@ private static void bunkerEntdecken() {
         case 2:
             System.out.println("""
                     Du entscheidest dich, vorsichtig zu sein. Der Bunker bleibt verschlossen.
-                    System.out.println("Du merkst dir die Position für später.
+                    Du merkst dir die Position für später.
                     """);
             break;
         default:

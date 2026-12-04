@@ -58,7 +58,7 @@ class Spieler {
    }
 
    public void statusAnzeigen() {
-      System.out.println("\n------------ Spieler-Status ------------\n\ud83d\udc64  Name:            " + this.name + "\n❤️  Leben:           " + this.leben + "/100");
+      System.out.println("\n------------ Spieler-Status ------------\n\ud83d\udc64  Name:            " + this.name + "\n❤️  HP:           " + this.leben + "/100");
       if (this.inGruppe) {
          System.out.println("\ud83d\udc65  Status:          In Gruppe");
       }

@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 class Raum {
    private String id;
@@ -11,6 +13,7 @@ class Raum {
    private Map<Integer, String> ausgaenge;
    private Map<Integer, String> aktionen;
    private boolean besucht;
+   private Set<Integer> abgeschlosseneAktionen;
 
    public Raum(String id, String name, String beschreibung) {
       this.id = id;
@@ -19,6 +22,7 @@ class Raum {
       this.ausgaenge = new HashMap();
       this.aktionen = new HashMap();
       this.besucht = false;
+      this.abgeschlosseneAktionen = new HashSet<>();
    }
 
    public void ausgangHinzufuegen(int nummer, String beschreibung, String zielRaumId) {
@@ -51,31 +55,24 @@ class Raum {
 
    }
 
-   public String getId() {
-      return this.id;
-   }
+   public String getId() {return this.id;}
 
-   public String getName() {
-      return this.name;
-   }
+   public String getName() {return this.name;}
 
-   public Map<Integer, String> getAusgaenge() {
-      return this.ausgaenge;
-   }
+   public Map<Integer, String> getAusgaenge() {return this.ausgaenge;}
 
-   public Map<Integer, String> getAktionen() {
-      return this.aktionen;
-   }
+   public Map<Integer, String> getAktionen() {return this.aktionen;}
 
-   public boolean wurdeBesucht() {
-      return this.besucht;
-   }
+   public boolean wurdeBesucht() {return this.besucht;}
 
-   public boolean istAusgang(int nummer) {
-      return this.ausgaenge.containsKey(nummer);
-   }
+   public boolean istAusgang(int nummer) {return this.ausgaenge.containsKey(nummer);}
 
-   public String getZielraum(int nummer) {
-      return (String)this.ausgaenge.get(nummer);
+   public String getZielraum(int nummer) {return (String)this.ausgaenge.get(nummer);}
+
+   public boolean wurdeAktionAbgeschlossen(int nummer) {
+      return abgeschlosseneAktionen.contains(nummer);
+   }
+   public void aktionAbschliessen(int nummer) {
+      abgeschlosseneAktionen.add(nummer);
    }
 }
