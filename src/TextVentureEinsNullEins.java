@@ -423,7 +423,7 @@ private static void verletzterMann() {
                         Du findest die Medikamente! Der Mann erholt sich langsam.
                         Danke... ich schulde dir was. Nimm das." Er gibt dir eine Karte.
                         """);
-                spieler.getInventar().karteErhalten();
+                spieler.getInventar().bunkerkarteErhalten();
                 supermarkt.aktionAbschliessen(2);
                 break;
             case 2:

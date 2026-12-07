@@ -58,11 +58,14 @@ class Spieler {
    }
 
    public void statusAnzeigen() {
-      System.out.println("\n------------ Spieler-Status ------------\n\ud83d\udc64  Name:            " + this.name + "\n❤️  HP:           " + this.leben + "/100");
-      if (this.inGruppe) {
-         System.out.println("\ud83d\udc65  Status:          In Gruppe");
+      System.out.printf("""
+      ------------ Spieler-Status ------------
+      \ud83d\udc64 %-25s %s
+      ❤️ %-25s %d/100
+      """, "Name", name, "HP", leben);
+      if (inGruppe) {
+         System.out.printf("\ud83d\udc65 %-30s %s%n", "Status:", "In Gruppe");
       }
-
-      this.inventar.anzeigen();
+      inventar.anzeigen();
    }
 }
